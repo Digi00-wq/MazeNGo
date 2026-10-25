@@ -20,8 +20,8 @@ const (
 	FieldEmpty   FieldType = iota // 0
 	FieldWall                     // 1
 	FieldScanned                  // 2
-	FieldStart
-	FieldEnd
+	FieldStart                    // 3
+	FieldEnd                      // 4
 )
 
 type Point struct {
