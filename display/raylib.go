@@ -28,7 +28,11 @@ func InitWindow(field chan [][]prim.FieldType, width chan int, height chan int) 
 			case <-width:
 			default:
 			}
-			width <- (windowWidth - 100) / 20
+			if ((windowWidth-100)/20)%2 == 0 {
+				width <- (windowWidth-100)/20 - 1
+			} else {
+				width <- (windowWidth - 100) / 20
+			}
 		}
 		if windowHeight != rl.GetRenderHeight() {
 			windowHeight = rl.GetRenderHeight()
@@ -36,7 +40,13 @@ func InitWindow(field chan [][]prim.FieldType, width chan int, height chan int) 
 			case <-height:
 			default:
 			}
-			height <- (windowHeight - 100) / 20
+			if ((windowHeight-100)/20)%2 == 0 {
+
+				height <- (windowHeight-100)/20 - 1
+			} else {
+
+				height <- (windowHeight - 100) / 20
+			}
 		}
 		select {
 		case updatedMaze := <-field:
