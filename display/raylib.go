@@ -1,7 +1,7 @@
 package display
 
 import (
-	"MazeNGo/prim"
+	"MazeNGo/controller"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
@@ -9,47 +9,47 @@ import (
 var (
 	fontSize int32 = 20
 	text           = "Hello world"
-	Maze           = [][]prim.FieldType{{1, 1, 1, 1, 1}, {1, 0, 0, 0, 1}, {1, 1, 0, 0, 1}, {1, 0, 1, 0, 1}, {1, 1, 1, 1, 1}}
+	Maze           = [][]controller.FieldType{{1, 1, 1, 1, 1}, {1, 0, 0, 0, 1}, {1, 1, 0, 0, 1}, {1, 0, 1, 0, 1}, {1, 1, 1, 1, 1}}
 	toggle         = 0
 )
 
-func InitWindow(field chan [][]prim.FieldType, width chan int, height chan int) {
+func InitWindow(args controller.Arguments) {
 	rl.SetConfigFlags(rl.FlagWindowResizable)
 	rl.InitWindow(200, 100, "MazeNGo")
 	rl.SetTargetFPS(120)
 	windowWidth := rl.GetRenderWidth()
 	windowHeight := rl.GetRenderHeight()
-	width <- (windowWidth-100)/20 - 1
-	height <- (windowHeight-100)/20 - 1
+	args.WidthChannel <- (windowWidth-100)/20 - 1
+	args.HeightChannel <- (windowHeight-100)/20 - 1
 	for !rl.WindowShouldClose() {
 		if windowWidth != rl.GetRenderWidth() {
 			windowWidth = rl.GetRenderWidth()
 			select {
-			case <-width:
+			case <-args.WidthChannel:
 			default:
 			}
 			if ((windowWidth-100)/20)%2 == 0 {
-				width <- (windowWidth-100)/20 - 1
+				args.WidthChannel <- (windowWidth-100)/20 - 1
 			} else {
-				width <- (windowWidth - 100) / 20
+				args.WidthChannel <- (windowWidth - 100) / 20
 			}
 		}
 		if windowHeight != rl.GetRenderHeight() {
 			windowHeight = rl.GetRenderHeight()
 			select {
-			case <-height:
+			case <-args.HeightChannel:
 			default:
 			}
 			if ((windowHeight-100)/20)%2 == 0 {
 
-				height <- (windowHeight-100)/20 - 1
+				args.HeightChannel <- (windowHeight-100)/20 - 1
 			} else {
 
-				height <- (windowHeight - 100) / 20
+				args.HeightChannel <- (windowHeight - 100) / 20
 			}
 		}
 		select {
-		case updatedMaze := <-field:
+		case updatedMaze := <-args.Field:
 			Maze = updatedMaze
 		default:
 		}
@@ -66,7 +66,7 @@ func getMiddleWidth() int32 {
 	return int32(rl.GetRenderWidth()/2) - fontSize*3
 }
 
-func updateField(maze [][]prim.FieldType) {
+func updateField(maze [][]controller.FieldType) {
 
 	var basePosX int32 = 50
 	var basePosY int32 = 50
@@ -76,15 +76,15 @@ func updateField(maze [][]prim.FieldType) {
 	for i := range maze {
 		for j := range maze[0] {
 			switch maze[i][j] {
-			case prim.FieldWall:
+			case controller.FieldWall:
 				rl.DrawRectangle(basePosX+size*int32(i), basePosY+size*int32(j), size, size, rl.Black)
-			case prim.FieldEmpty:
+			case controller.FieldEmpty:
 				rl.DrawRectangle(basePosX+size*int32(i), basePosY+size*int32(j), size, size, rl.Red)
-			case prim.FieldScanned:
+			case controller.FieldScanned:
 				rl.DrawRectangle(basePosX+size*int32(i), basePosY+size*int32(j), size, size, rl.Green)
-			case prim.FieldStart:
+			case controller.FieldStart:
 				rl.DrawRectangle(basePosX+size*int32(i), basePosY+size*int32(j), size, size, rl.Gold)
-			case prim.FieldEnd:
+			case controller.FieldEnd:
 				thingy := 30
 				if toggle <= thingy {
 					rl.DrawRectangle(basePosX+size*int32(i), basePosY+size*int32(j), size, size, rl.Gold)
@@ -104,6 +104,6 @@ func updateField(maze [][]prim.FieldType) {
 	rl.EndDrawing()
 }
 
-func SetMaze(nweMaze [][]prim.FieldType) {
+func SetMaze(nweMaze [][]controller.FieldType) {
 	Maze = nweMaze
 }

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"MazeNGo/controller"
 	"MazeNGo/dfs"
 	"MazeNGo/display"
 	"MazeNGo/prim"
@@ -8,34 +9,20 @@ import (
 	"strconv"
 )
 
-type MazeCreation int
-
-const (
-	PRIMS MazeCreation = iota // 0
-	//TODO: add other maze algorythems
-)
-
-type MazeSolving int
-
-const (
-	SINGLE_THREADED_DFS MazeSolving = iota // 0
-	//TODO: add other maze algorythems
-)
-
 func main() {
-	field := make(chan [][]prim.FieldType)
-	width := make(chan int, 1)
-	height := make(chan int, 1)
+	args := controller.Arguments{Field: make(chan [][]controller.FieldType),
+		WidthChannel: make(chan int, 1), HeightChannel: make(chan int, 1),
+		CreationType: controller.PRIMS, SolvingType: controller.SINGLE_THREADED_DFS,
+		MazeWidth: 21, MazeHeight: 21, DoSolvingAnimation: true, DoCreationAnimation: false,
+	}
 
-	go makeMaze(field, width, height)
-	display.InitWindow(field, width, height)
+	go makeMaze(args)
+	display.InitWindow(args)
 }
 
-func makeMaze(field chan [][]prim.FieldType, width chan int, height chan int) {
-	var newWidth int = 21
-	var newHeight int = 21
-	var creationType MazeCreation = PRIMS
-	var solvingType MazeSolving = SINGLE_THREADED_DFS
+func makeMaze(args controller.Arguments) {
+	var creationType controller.MazeCreation = controller.PRIMS
+	var solvingType controller.MazeSolving = controller.SINGLE_THREADED_DFS
 	for {
 		var input string
 		fmt.Scanln(&input)
@@ -47,21 +34,21 @@ func makeMaze(field chan [][]prim.FieldType, width chan int, height chan int) {
 		}
 		for {
 			select {
-			case newWidth = <-width:
-			case newHeight = <-height:
+			case args.MazeWidth = <-args.WidthChannel:
+			case args.MazeHeight = <-args.HeightChannel:
 			default:
 				goto create
 			}
 		}
 	create:
-		var maze [][]prim.FieldType
+		var maze [][]controller.FieldType
 		switch creationType {
-		case PRIMS:
-			maze = prim.CreateMaze(field, newWidth, newHeight)
+		case controller.PRIMS:
+			maze = prim.CreateMaze(args)
 		}
 		switch solvingType {
-		case SINGLE_THREADED_DFS:
-			go dfs.SolveMaze(maze)
+		case controller.SINGLE_THREADED_DFS:
+			go dfs.SolveMaze(maze, args)
 		}
 	}
 }

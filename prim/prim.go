@@ -1,64 +1,44 @@
 package prim
 
 import (
+	"MazeNGo/controller"
 	"math/rand"
 	"time"
 )
 
-type Point struct {
-	X, Y int
-}
-
 type Edges struct {
-	Wall   Point
-	Target Point
+	Wall   controller.Point
+	Target controller.Point
 }
 
-type FieldType int
-
-const (
-	FieldEmpty   FieldType = iota // 0
-	FieldWall                     // 1
-	FieldScanned                  // 2
-	FieldStart
-	FieldEnd
-)
-
-var Directions = []Point{
-	{X: 0, Y: -1}, // North
-	{X: 0, Y: 1},  // South
-	{X: -1, Y: 0}, // West
-	{X: 1, Y: 0},  // East
-}
-
-func CreateMaze(a chan [][]FieldType, width, height int) [][]FieldType {
-	if width < 5 {
-		width = 5
+func CreateMaze(args controller.Arguments) [][]controller.FieldType {
+	if args.MazeWidth < 5 {
+		args.MazeWidth = 5
 	}
-	if height < 5 {
-		height = 5
+	if args.MazeHeight < 5 {
+		args.MazeHeight = 5
 	}
 
 	rng := rand.New(rand.NewSource(time.Now().UnixNano()))
 
-	field := make([][]FieldType, width)
-	for x := range width {
-		field[x] = make([]FieldType, height)
-		for y := range height {
-			field[x][y] = FieldWall
+	field := make([][]controller.FieldType, args.MazeWidth)
+	for x := range args.MazeWidth {
+		field[x] = make([]controller.FieldType, args.MazeHeight)
+		for y := range args.MazeHeight {
+			field[x][y] = controller.FieldWall
 		}
 	}
 
-	startingCell := Point{X: 1, Y: 1}
-	field[startingCell.X][startingCell.Y] = FieldEmpty
+	startingCell := controller.Point{X: 1, Y: 1}
+	field[startingCell.X][startingCell.Y] = controller.FieldEmpty
 
 	var mazeDirections []Edges
 
-	addToList := func(p Point) {
-		for _, d := range Directions {
-			target := Point{X: p.X + d.X*2, Y: p.Y + d.Y*2}
-			if InBounds(target, width, height) && field[target.X][target.Y] == FieldWall {
-				wall := Point{X: p.X + d.X, Y: p.Y + d.Y}
+	addToList := func(p controller.Point) {
+		for _, d := range controller.Directions {
+			target := controller.Point{X: p.X + d.X*2, Y: p.Y + d.Y*2}
+			if InBounds(target, args.MazeWidth, args.MazeHeight) && field[target.X][target.Y] == controller.FieldWall {
+				wall := controller.Point{X: p.X + d.X, Y: p.Y + d.Y}
 				mazeDirections = append(mazeDirections, Edges{Wall: wall, Target: target})
 			}
 		}
@@ -73,20 +53,22 @@ func CreateMaze(a chan [][]FieldType, width, height int) [][]FieldType {
 		mazeDirections[idx] = mazeDirections[len(mazeDirections)-1]
 		mazeDirections = mazeDirections[:len(mazeDirections)-1]
 
-		if field[edge.Target.X][edge.Target.Y] == FieldWall {
-			field[edge.Wall.X][edge.Wall.Y] = FieldEmpty
-			field[edge.Target.X][edge.Target.Y] = FieldEmpty
+		if field[edge.Target.X][edge.Target.Y] == controller.FieldWall {
+			field[edge.Wall.X][edge.Wall.Y] = controller.FieldEmpty
+			field[edge.Target.X][edge.Target.Y] = controller.FieldEmpty
 
 			addToList(edge.Target)
 		}
-		time.Sleep(100)
-		a <- field
+		if args.DoCreationAnimation {
+			time.Sleep(100)
+			args.Field <- field
+		}
 	}
 
-	a <- field
+	args.Field <- field
 	return field
 }
 
-func InBounds(p Point, width, height int) bool {
+func InBounds(p controller.Point, width, height int) bool {
 	return p.X > 0 && p.X < width-1 && p.Y > 0 && p.Y < height-1
 }
