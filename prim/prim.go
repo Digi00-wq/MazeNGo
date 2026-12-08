@@ -60,7 +60,7 @@ func CreateMaze(args controller.Arguments) [][]controller.FieldType {
 			addToList(edge.Target)
 		}
 		if args.DoCreationAnimation {
-			time.Sleep(100)
+			time.Sleep(100) // animation time
 			args.Field <- field
 		}
 	}
