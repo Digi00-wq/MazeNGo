@@ -8,9 +8,9 @@ import (
 
 var (
 	fontSize int32 = 20
-	text           = "Hello world"
 	Maze           = [][]controller.FieldType{{1, 1, 1, 1, 1}, {1, 0, 0, 0, 1}, {1, 1, 0, 0, 1}, {1, 0, 1, 0, 1}, {1, 1, 1, 1, 1}}
-	toggle         = 0
+	//switch for blinking goal
+	blinkCount = 0
 )
 
 func InitWindow(args controller.Arguments) {
@@ -85,17 +85,17 @@ func updateField(maze [][]controller.FieldType) {
 			case controller.FieldStart:
 				rl.DrawRectangle(basePosX+size*int32(i), basePosY+size*int32(j), size, size, rl.Gold)
 			case controller.FieldEnd:
-				thingy := 30
-				if toggle <= thingy {
+				currentCount := 30
+				if blinkCount <= currentCount {
 					rl.DrawRectangle(basePosX+size*int32(i), basePosY+size*int32(j), size, size, rl.Gold)
-					toggle++
+					blinkCount++
 				} else {
 					rl.DrawRectangle(basePosX+size*int32(i), basePosY+size*int32(j), size, size, rl.White)
-					toggle++
+					blinkCount++
 				}
 
-				if toggle >= thingy*2 {
-					toggle = 0
+				if blinkCount >= currentCount*2 {
+					blinkCount = 0
 				}
 
 			}
