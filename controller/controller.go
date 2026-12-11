@@ -4,6 +4,7 @@ type MazeCreation int
 
 const (
 	PRIMS MazeCreation = iota // 0
+	KRUSKAL
 	//TODO: add other maze algorythems
 )
 
