@@ -2,7 +2,6 @@ package display
 
 import (
 	"MazeNGo/controller"
-	"MazeNGo/kruskal"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
@@ -15,19 +14,6 @@ var (
 )
 
 func InitWindow(args controller.Arguments) {
-	var ds = kruskal.NewDisjointSet()
-	ds.Add(controller.Point{X: 1, Y: 1})
-	ds.Add(controller.Point{X: 2, Y: 2})
-	ds.Add(controller.Point{X: 3, Y: 3})
-	ds.Add(controller.Point{X: 4, Y: 4})
-	ds.Add(controller.Point{X: 5, Y: 5})
-
-	ds.Union(controller.Point{X: 1, Y: 1}, controller.Point{X: 2, Y: 2})
-	ds.Union(controller.Point{X: 2, Y: 2}, controller.Point{X: 4, Y: 4})
-	ds.Union(controller.Point{X: 5, Y: 5}, controller.Point{X: 3, Y: 3})
-	ds.Union(controller.Point{X: 1, Y: 1}, controller.Point{X: 4, Y: 4})
-	ds.Union(controller.Point{X: 3, Y: 3}, controller.Point{X: 2, Y: 2})
-
 	rl.SetConfigFlags(rl.FlagWindowResizable)
 	rl.InitWindow(200, 100, "MazeNGo")
 	rl.SetTargetFPS(120)

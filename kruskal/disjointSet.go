@@ -5,46 +5,55 @@ import (
 )
 
 type Parent struct {
-	Parent *controller.Point
+	Parent controller.Point
 	rank   int8
 }
 
 type DisjointSet struct {
-	Parents map[controller.Point]Parent
+	Parents map[controller.Point]*Parent
 }
 
 func NewDisjointSet() *DisjointSet {
-	return &DisjointSet{make(map[controller.Point]Parent)}
+	return &DisjointSet{
+		Parents: make(map[controller.Point]*Parent),
+	}
 }
 
 func (ds *DisjointSet) Add(p controller.Point) {
-	ds.Parents[p] = Parent{&p, 0}
-}
-
-func (ds *DisjointSet) findParent(p controller.Point) *Parent {
-	node := ds.Parents[p]
-	if node.Parent.X != p.X && node.Parent.Y != p.Y {
-		node.Parent = ds.findParent(*node.Parent).Parent
+	if _, exists := ds.Parents[p]; !exists {
+		ds.Parents[p] = &Parent{
+			Parent: p,
+			rank:   0,
+		}
 	}
-
-	return &node
 }
 
-func (ds *DisjointSet) Union(p1 controller.Point, p2 controller.Point) bool {
-	root1 := ds.findParent(p1)
-	root2 := ds.findParent(p2)
+func (ds *DisjointSet) find(p controller.Point) controller.Point {
+	node := ds.Parents[p]
+	if node.Parent != p {
+		node.Parent = ds.find(node.Parent) // path compression
+	}
+	return node.Parent
+}
 
-	if root1.Parent.X == root2.Parent.X && root1.Parent.Y == root2.Parent.Y {
+func (ds *DisjointSet) Union(p1, p2 controller.Point) bool {
+	root1 := ds.find(p1)
+	root2 := ds.find(p2)
+
+	if root1 == root2 {
 		return false
 	}
 
-	if root1.rank > root2.rank {
-		*root2.Parent = *root1.Parent
-	} else if root1.rank < root2.rank {
-		*root1.Parent = *root2.Parent
+	n1 := ds.Parents[root1]
+	n2 := ds.Parents[root2]
+
+	if n1.rank > n2.rank {
+		n2.Parent = root1
+	} else if n1.rank < n2.rank {
+		n1.Parent = root2
 	} else {
-		*root2.Parent = *root1.Parent
-		root1.rank++
+		n2.Parent = root1
+		n1.rank++
 	}
 
 	return true
