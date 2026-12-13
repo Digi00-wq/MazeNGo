@@ -1,5 +1,9 @@
 package controller
 
+import (
+	"errors"
+)
+
 type MazeCreation int
 
 const (
@@ -45,4 +49,65 @@ type Arguments struct {
 	MazeHeight          int
 	DoSolvingAnimation  bool
 	DoCreationAnimation bool
+}
+
+type Stack[T any] struct {
+	values []T
+}
+
+func NewStack[T any]() *Stack[T] {
+	return &Stack[T]{
+		values: make([]T, 0),
+	}
+}
+
+func (s *Stack[T]) Push(item T) {
+	s.values = append(s.values, item)
+}
+
+func (s *Stack[T]) Pop() (T, error) {
+	var zero T
+	if len(s.values) == 0 {
+		return zero, errors.New("stack is empty")
+	}
+
+	index := len(s.values) - 1
+	item := s.values[index]
+	s.values = s.values[:index]
+
+	return item, nil
+}
+
+func (s *Stack[T]) Len() int {
+	return len(s.values)
+}
+
+type Queue[T any] struct {
+	values []T
+}
+
+func NewQueue[T any]() *Queue[T] {
+	return &Queue[T]{
+		values: make([]T, 0),
+	}
+}
+
+func (s *Queue[T]) Push(item T) {
+	s.values = append(s.values, item)
+}
+
+func (s *Queue[T]) Pop() (T, error) {
+	var zero T
+	if len(s.values) == 0 {
+		return zero, errors.New("stack is empty")
+	}
+
+	item := s.values[0]
+	s.values = s.values[1:]
+
+	return item, nil
+}
+
+func (s *Queue[T]) Len() int {
+	return len(s.values)
 }
