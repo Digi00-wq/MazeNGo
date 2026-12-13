@@ -8,7 +8,7 @@ import (
 	"time"
 )
 
-type thingy struct {
+type waypoints struct {
 	ways         []controller.Point
 	currentPoint controller.Point
 }
@@ -65,7 +65,7 @@ func SolveMaze(field [][]controller.FieldType, args controller.Arguments) {
 	field[endPoint.X][endPoint.Y] = controller.FieldEnd
 	visited := make([]controller.Point, 0)
 
-	thing := NewStack[thingy]()
+	waypointStack := NewStack[waypoints]()
 
 	isVisited := func(p controller.Point) bool {
 		return slices.Contains(visited, p)
@@ -75,23 +75,23 @@ func SolveMaze(field [][]controller.FieldType, args controller.Arguments) {
 		return p.X >= 0 && p.X < len(field) && p.Y >= 0 && p.Y < len(field[0])
 	}
 
-	addThingy := func(p controller.Point) {
+	addWaypoint := func(p controller.Point) {
 		visited = append(visited, p)
-		thingle := thingy{ways: make([]controller.Point, 0), currentPoint: p}
+		directionPoint := waypoints{ways: make([]controller.Point, 0), currentPoint: p}
 
 		for _, d := range controller.Directions {
 			newPoint := controller.Point{X: p.X + d.X, Y: p.Y + d.Y}
 			if isValid(newPoint) && field[newPoint.X][newPoint.Y] != controller.FieldWall && !isVisited(newPoint) {
-				thingle.ways = append(thingle.ways, newPoint)
+				directionPoint.ways = append(directionPoint.ways, newPoint)
 			}
 		}
-		thing.Push(thingle)
+		waypointStack.Push(directionPoint)
 	}
 
-	addThingy(startingPoint)
+	addWaypoint(startingPoint)
 
-	for thing.Len() > 0 {
-		returnValue, err := thing.Pop()
+	for waypointStack.Len() > 0 {
+		returnValue, err := waypointStack.Pop()
 		if err != nil {
 			break
 		}
@@ -107,7 +107,7 @@ func SolveMaze(field [][]controller.FieldType, args controller.Arguments) {
 		returnValue.ways = returnValue.ways[:len(returnValue.ways)-1]
 
 		if len(returnValue.ways) > 0 {
-			thing.Push(returnValue)
+			waypointStack.Push(returnValue)
 		}
 
 		if isVisited(newPoint) {
@@ -117,7 +117,7 @@ func SolveMaze(field [][]controller.FieldType, args controller.Arguments) {
 		if newPoint == endPoint {
 			return
 		}
-		addThingy(newPoint)
+		addWaypoint(newPoint)
 
 		field[newPoint.X][newPoint.Y] = controller.FieldScanned
 		if args.DoSolvingAnimation {
