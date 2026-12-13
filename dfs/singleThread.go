@@ -2,7 +2,6 @@ package dfs
 
 import (
 	"MazeNGo/controller"
-	"errors"
 	"math/rand"
 	"slices"
 	"time"
@@ -11,37 +10,6 @@ import (
 type waypoints struct {
 	ways         []controller.Point
 	currentPoint controller.Point
-}
-
-type Stack[T any] struct {
-	values []T
-}
-
-func NewStack[T any]() *Stack[T] {
-	return &Stack[T]{
-		values: make([]T, 0),
-	}
-}
-
-func (s *Stack[T]) Push(item T) {
-	s.values = append(s.values, item)
-}
-
-func (s *Stack[T]) Pop() (T, error) {
-	var zero T
-	if len(s.values) == 0 {
-		return zero, errors.New("stack is empty")
-	}
-
-	index := len(s.values) - 1
-	item := s.values[index]
-	s.values = s.values[:index]
-
-	return item, nil
-}
-
-func (s *Stack[T]) Len() int {
-	return len(s.values)
 }
 
 func SolveMaze(field [][]controller.FieldType, args controller.Arguments) {
@@ -65,7 +33,7 @@ func SolveMaze(field [][]controller.FieldType, args controller.Arguments) {
 	field[endPoint.X][endPoint.Y] = controller.FieldEnd
 	visited := make([]controller.Point, 0)
 
-	waypointStack := NewStack[waypoints]()
+	waypointStack := controller.NewStack[waypoints]()
 
 	isVisited := func(p controller.Point) bool {
 		return slices.Contains(visited, p)
