@@ -1,6 +1,7 @@
 package main
 
 import (
+	"MazeNGo/aStar"
 	"MazeNGo/controller"
 	"MazeNGo/dfs"
 	"MazeNGo/display"
@@ -41,6 +42,7 @@ func makeMaze(args controller.Arguments) {
 			}
 		}
 	create:
+		args.SolvingType = controller.A_STAR
 		var maze [][]controller.FieldType
 		switch creationType {
 		case controller.PRIMS:
@@ -49,6 +51,8 @@ func makeMaze(args controller.Arguments) {
 		switch solvingType {
 		case controller.SINGLE_THREADED_DFS:
 			go dfs.SolveMaze(maze, args)
+		case controller.A_STAR:
+			go astar.SolveMaze(maze, args)
 		}
 	}
 }

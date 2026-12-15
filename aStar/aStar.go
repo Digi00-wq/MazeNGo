@@ -12,26 +12,21 @@ func SolveMaze(field [][]controller.FieldType, args controller.Arguments) {
 	start := controller.Point{}
 	end := controller.Point{}
 
-	currentMap := make([][]controller.FieldType, args.MazeWidth, args.MazeHeight)
+	currentMap := make([][]controller.FieldType, args.MazeWidth)
 
+	// Make empty field and get start/ end points
 	for x := range args.MazeWidth {
 		currentMap[x] = make([]controller.FieldType, args.MazeHeight)
 		for y := range args.MazeHeight {
-			if y == 0 || x == 0 || x == args.MazeWidth-1 || y == args.MazeHeight-1 {
-				currentMap[x][y] = controller.FieldWall
-				continue
-			}
-			if field[x][y] == controller.FieldWall {
-				currentMap[x][y] = controller.FieldEmpty
-			}
-			currentMap[x][y] = field[x][y]
-			if field[x][y] == controller.FieldStart {
+			switch field[x][y] {
+			case controller.FieldStart:
 				start.X = x
 				start.Y = y
-			}
-			if field[x][y] == controller.FieldEnd {
+			case controller.FieldEnd:
 				end.X = x
 				end.Y = y
+			default:
+				currentMap[x][y] = controller.FieldUnknown
 			}
 		}
 	}
@@ -39,22 +34,35 @@ func SolveMaze(field [][]controller.FieldType, args controller.Arguments) {
 	wayPoint := controller.NewQueue[controller.Point]()
 	wayPoint.Push(start)
 
-	calculateWay := func() {
-		if end != wayPoint.PeekLast() {
+	//1. set the basic way, prefer verticality over horizontallity
+	//    meaning:
+	//    |--S-------|
+	//    |----------|
+	//    |E---------|
+	//    |----------|
+	//    from S first go downn to height of E then go left
 
+	makeStep := func(p *controller.Point) {
+		for _, d := range controller.Directions {
+			newPoint := controller.Point{X: p.X + d.X, Y: p.Y + d.Y}
+			if field[newPoint.X][newPoint.Y] != controller.FieldEnd {
+				currentMap[newPoint.X][newPoint.Y] = field[newPoint.X][newPoint.Y]
+			}
 		}
-		//1. check if current way is possible, if it's not
-		//   possible/not completed continue with step 2
-		//2. make new way and add to queue step by step
+		//TODO:
 	}
 
-	calculateWay()
+	currentPos := start
+	currentMap[start.X][start.Y] = controller.FieldEmpty
 
-	walkStep := func() {
-		//1. try to walk the step and update our current map
-		//2. recalculate path
+	isOnGoal := false
+	for !isOnGoal {
+
+		makeStep(&currentPos)
+
+		if currentPos == end {
+			isOnGoal = true
+		}
 	}
-
-	walkStep()
 
 }

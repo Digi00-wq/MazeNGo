@@ -15,6 +15,7 @@ type MazeSolving int
 
 const (
 	SINGLE_THREADED_DFS MazeSolving = iota // 0
+	A_STAR
 	//TODO: add other maze algorythems
 )
 
@@ -26,6 +27,7 @@ const (
 	FieldScanned                  // 2
 	FieldStart                    // 3
 	FieldEnd                      // 4
+	FieldUnknown                  // 5
 )
 
 type Point struct {
@@ -108,6 +110,10 @@ func (s *Queue[T]) Pop() (T, error) {
 	return item, nil
 }
 
-func (s *Queue[T]) Len() int {
+func (s Queue[T]) Len() int {
 	return len(s.values)
+}
+
+func (s Queue[T]) PeekLast() T {
+	return s.values[len(s.values)]
 }
