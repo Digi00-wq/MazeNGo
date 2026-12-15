@@ -22,8 +22,7 @@ func main() {
 }
 
 func makeMaze(args controller.Arguments) {
-	var creationType controller.MazeCreation = controller.PRIMS
-	var solvingType controller.MazeSolving = controller.SINGLE_THREADED_DFS
+	args.SolvingType = controller.A_STAR
 	for {
 		var input string
 		fmt.Scanln(&input)
@@ -42,13 +41,12 @@ func makeMaze(args controller.Arguments) {
 			}
 		}
 	create:
-		args.SolvingType = controller.A_STAR
 		var maze [][]controller.FieldType
-		switch creationType {
+		switch args.CreationType {
 		case controller.PRIMS:
 			maze = prim.CreateMaze(args)
 		}
-		switch solvingType {
+		switch args.SolvingType {
 		case controller.SINGLE_THREADED_DFS:
 			go dfs.SolveMaze(maze, args)
 		case controller.A_STAR:
